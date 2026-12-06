@@ -34,7 +34,7 @@ site behaves like an SPA and **every page script must be lifecycle-aware** (see 
   `camera-modes/`, `posts/`) hold logic too big for a page's inline script.
 - `src/data/` — typed site data. `more/` holds one file per category (see below).
 - `src/styles/` — SCSS. `main.scss` is the site bundle; `export.scss` is the public design-system
-  export. Partials are `base/` → `layout/` → `components/` → `charms/` → `pages/` → `utilities/`.
+  export (see "Exports"). Partials are `base/` → `layout/` → `components/` → `charms/` → `pages/` → `utilities/`.
 - `src/integrations/` — build-time Astro integrations (`og-images.ts`, `redirects.ts`).
 - `src/content/posts/` — Markdown blog posts, `YYYY-MM-DD-slug.md`.
 - `public/assets/` — static files served at `/assets/*`. Not processed by Astro.
@@ -108,7 +108,8 @@ Custom events are declared once in `src/lib/events.ts` (`SiteEvents`) and regist
 
 Nine themes defined in `src/styles/partials/base/_variables.scss`, toggled via `data-theme` on
 `<html>`. State logic lives in `src/lib/theme.ts`; the footer's theme button (`Footer.astro`) cycles
-through them.
+through them with `cycleTheme()`. The same module ships as `/exports/theme.js`, so the theme
+list reaches other projects from here.
 
 `Default.astro` also contains an inline pre-paint script that applies the theme before first
 paint to avoid a flash. It deliberately duplicates the resolution logic in ES5 but sources its
@@ -130,7 +131,8 @@ elsewhere) and a `--type-*` size scale, both in `_variables.scss`. See `docs/sty
 ### Hover and Press Feedback
 
 `src/lib/interaction/` (loaded once from `Default.astro`) draws the hover highlight, and the same
-box for keyboard focus. **Touch draws nothing**: no box, no accent, no hover fills. A press shows
+box for keyboard focus. It is also exported as `/exports/highlighter.js`, so it must keep
+working on plain pages with no Astro events. **Touch draws nothing**: no box, no accent, no hover fills. A press shows
 through `:active` alone, which iOS only applies because `touch.ts` listens for touchstart; keep
 that listener. Rules: `docs/style-dna.md` → "Interaction grammar".
 
@@ -179,22 +181,40 @@ another directory with the same 2-line re-export.
   `mount('[data-mount="<slug>"]', …)`, styles in `src/styles/partials/pages/`, category metadata
   in `src/data/categories.ts` if the category is new.
 
-## Design System Export
+## Exports
 
-This codebase exports a reusable CSS-only design system consumed by other projects:
+This codebase publishes files that other projects load by URL: the design system plus a few
+standalone behaviours.
 
-- **`src/styles/export.scss`** — compiled and served at `/style/export.css` by
-  `src/pages/style/export.css.ts`. Deliberately narrower than `main.scss`: no header, footer,
-  view transitions, page-specific styles, or JS assumptions.
+- **`src/exports/manifest.ts`** — the single list of exports. Each entry maps a public path to
+  one source file; the extension picks the build in `src/exports/build.ts` (`.scss` → compressed
+  CSS via sass, `.ts`/`.js` → one minified IIFE script via rolldown). New exports live under
+  `/exports/` and are served by `src/pages/exports/[file].ts`; the list itself is served at
+  `/exports/manifest.json`. All of it is prerendered.
+- **`src/styles/export.scss`** — the design system, served at `/style/export.css` (its original
+  URL, kept by `src/pages/style/export.css.ts`). Deliberately narrower than `main.scss`: no
+  header, footer, view transitions, page-specific styles, or JS assumptions.
+- **`src/styles/exports/`** — SCSS entry files for other exported stylesheets, each `@use`-ing
+  the partials it ships (e.g. `highlighter.scss`).
+- **`src/exports/scripts/`** — entry files for exported scripts that adapt site modules to plain
+  pages (e.g. `theme.ts` applies the theme on load and wires `[data-theme-cycle]`).
 - **`public/assets/export-guide.txt`** — plain-text reference for agents on other codebases,
   served at `/assets/export-guide.txt`.
+
+**Adding an export:** add an entry to `src/exports/manifest.ts` (a stylesheet also gets an entry
+file in `src/styles/exports/`), then document it in `export-guide.txt` under "More exports" and
+"Versioning notes". An exported script runs on pages that aren't Astro: anything it does on
+`astro:*` events must also work, or do nothing harmlessly, when those never fire. Export paths
+are public: renaming or removing one is a breaking change.
 
 **When to update `export-guide.txt`:** any time you change something the export ships — design
 tokens in `_variables.scss`, mixins, the component partials listed in `export.scss`
 (`_buttons`, `_cards`, `_forms`, `_grids`, `_image-zoom`, `_icon`, `_info-grid`), utility classes
 in `_helpers.scss`, or `layout/_wrapper.scss`. Adding, removing, or renaming a CSS class or
-variable, or changing behavior, means updating the guide. Don't update it for changes to
-`partials/pages/`, `partials/charms/`, header/footer, or site-specific scripts.
+variable, or changing behavior, means updating the guide. So does changing anything else a
+manifest entry builds from (its `source` and what that imports) — today `src/lib/interaction/`,
+`_highlighter.scss`, `src/lib/theme.ts` and `src/lib/selection-controls.ts`. Don't update it for changes to `partials/pages/`, `partials/charms/`,
+header/footer, or site-specific scripts.
 
 ## Deployment
 

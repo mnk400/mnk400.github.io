@@ -77,3 +77,13 @@ export function setTheme(name: string): void {
   }, 500);
   applyTheme(name);
 }
+
+/** Steps to the theme after the one applied to the page, and returns it. Reads
+ * the applied theme rather than getActiveTheme(), which a ?theme= link would
+ * pin. Shared by the footer button and the /exports/theme.js cycle button. */
+export function cycleTheme(): string {
+  const i = themeNames.indexOf(document.documentElement.dataset.theme ?? '');
+  const next = themeNames[(i + 1) % themeNames.length];
+  setTheme(next);
+  return next;
+}

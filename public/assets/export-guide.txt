@@ -2,11 +2,12 @@
 MANIK.CC DESIGN SYSTEM — CSS EXPORT GUIDE
 ================================================================================
 
-This guide documents the public CSS exported from manik.cc for reuse in other
-projects. The export is intentionally CSS-only.
+This guide documents what manik.cc publishes for reuse in other projects:
+mainly one stylesheet, plus a few standalone files listed in section 12.
 
 Source: https://manik.cc
 Stylesheet: https://manik.cc/style/export.css
+Every export: https://manik.cc/exports/manifest.json
 Repository: https://github.com/mnk400/mnk400.github.io
 
 
@@ -41,7 +42,8 @@ Minimal page:
     </body>
     </html>
 
-No JavaScript files are exported. Components that need behavior should be wired
+The stylesheet needs no JavaScript. The few behaviours that ship as scripts
+(section 12) are optional extras; anything else that needs behaviour is wired
 by the consuming project.
 
 
@@ -119,7 +121,8 @@ Theme tokens:
     --accent-mix      strength of the hover fill (~12% light themes, 18-20% dark)
     --accent-fill     --accent at --accent-mix, translucent
 
-If your project wants persistent theme selection, own it locally:
+For persistent theme selection with a cycle button, load /exports/theme.js
+(section 12). To own it locally instead:
 
     <script>
       (function () {
@@ -207,8 +210,8 @@ Hover:
 
     On manik.cc a script draws a gliding highlight: an accent box behind
     hovered text and over hovered surfaces, which hand their fill over to it.
-    The script is not exported. Without it, the CSS falls back to plain
-    hovers: links turn --accent, and buttons, chips, toggles and dropdown
+    The script is exported as /exports/highlighter.js (section 12).
+    Without it, the CSS falls back to plain hovers: links turn --accent, and buttons, chips, toggles and dropdown
     parts shift their fill. The fallback switches off when <html> carries
     data-highlighter, so leave that attribute unset unless you draw a
     highlight of your own.
@@ -338,10 +341,12 @@ Selection switch visual contract:
     </div>
 
 The selected option is the one with aria-pressed="true" (there is no .active
-class); keep it in sync from your own click handling.
+class); keep it in sync from your own click handling, or let
+/exports/selection-switch.js build and run it from a native <select>
+(section 12).
 
 Search pill visual contract (was .site-search before the 2026-08 rename, see
-section 12):
+section 13):
 
     <div class="search-pill">
       <button class="search-pill__trigger" type="button" aria-expanded="false">
@@ -602,8 +607,133 @@ Example with Phosphor web classes:
 
 
 ================================================================================
-12. VERSIONING NOTES
+12. MORE EXPORTS
 ================================================================================
+
+Besides /style/export.css, the site publishes standalone files under
+/exports/. Each is built from one source file in the site repository, and
+the list is src/exports/manifest.ts. A machine-readable copy, with each
+file's URL, source, description and dependencies, is served at:
+
+    https://manik.cc/exports/manifest.json
+
+Scripts are self-running and minified: load them with a plain
+<script src>, with no module loader or build step. Every file opens with a
+comment naming its URL and source, so a vendored copy says where it came
+from.
+
+Hover highlighter
+-----------------
+
+    /exports/highlighter.css   requires /style/export.css
+    /exports/highlighter.js    requires both
+
+The gliding hover box from manik.cc (section 4, "Hover"): an accent box that
+moves between links, buttons and controls under a mouse or pen, and appears
+for keyboard focus after a key that moves focus. Touch draws nothing; taps
+keep the browser's own feedback and :active.
+
+    <link rel="stylesheet" href="https://manik.cc/style/export.css">
+    <link rel="stylesheet" href="https://manik.cc/exports/highlighter.css">
+    <script defer src="https://manik.cc/exports/highlighter.js"></script>
+
+No setup call. The script sets data-highlighter on <html>, which turns off
+the CSS hover fallback, and finds its own targets:
+
+    a[href] (unless it wraps an <img>), button, select, .btn,
+    input[type=text|email|url|range|color], and anything with
+    data-highlight
+
+    data-highlight="off"     no highlight on this element
+    data-highlight           opt in something else that is clickable, such
+                             as a link wrapping an image
+
+The box paints inside the target's nearest scope: an ancestor with a
+backdrop-filter, a non-transparent background or a scrollbar, or one that
+sets --highlight-scope: on. It is clipped by that scope and uses one of its
+free ::before/::after pseudo-elements. Text targets get a box behind the
+glyphs; controls styled by export.css take the box over their fill. To tune
+one target, set on it:
+
+    --highlight-fit      text | box | surface
+    --highlight-pad-x    <length>
+    --highlight-pad-y    <length>
+    --highlight-radius   <length>
+
+Things to know before adding it to a page:
+
+    Load both files. The script turns off the CSS hover fallback as soon as
+    it runs, so without highlighter.css a page has no hovers at all.
+
+    A target needs a scope. Lookup stops short of <body>, so a link that
+    sits on bare page background outside any .wrapper (declared as a scope
+    by highlighter.css) gets no box, and no fallback hover either. Keep
+    clickable things inside .wrapper or a declared scope.
+
+    It styles the scopes it uses. The first time a box paints in an
+    ancestor, that ancestor gets data-highlight-slot (and
+    data-highlight-static if it was position: static); highlighter.css
+    then gives it isolation: isolate, and position: relative where it was
+    static. An absolutely positioned child anchored further out will
+    re-anchor to it.
+
+The script also listens for Astro's view-transition events; on other pages
+those never fire and cost nothing.
+
+Theme
+-----
+
+    /exports/theme.js          requires /style/export.css
+
+The site's themes, from the same module manik.cc uses, so a new or renamed
+theme reaches every page that loads it. Load it in <head> without defer or
+async: it sets data-theme on <html> as it runs, before first paint, and
+keeps <meta name="theme-color"> in step. Resolution matches the site: a
+?theme= link, then the stored choice (localStorage "theme"), then linen.
+
+    <script src="https://manik.cc/exports/theme.js"></script>
+    ...
+    <button type="button" data-theme-cycle><span data-theme-label></span></button>
+
+    [data-theme-cycle]    a button that steps to the next theme (with the
+                          site's background fade) and gets an aria-label
+                          naming the current one
+    [data-theme-label]    text set to the current theme's name
+
+Selection switch from a <select>
+--------------------------------
+
+    /exports/selection-switch.js   requires /style/export.css
+
+Turns any <select data-selection-switch> into the selection switch from
+section 7, built by the same code as the site's:
+
+    <select name="format" aria-label="Format" data-selection-switch>
+      <option value="a">Default</option>
+      <option value="b">Video</option>
+    </select>
+    <script defer src="https://manik.cc/exports/selection-switch.js"></script>
+
+The <select> stays in the page, hidden, and remains the source of truth:
+forms submit it, and code that reads select.value or listens for change
+keeps working. Picking a chip sets the select and fires change on it; a
+change fired on the select, or a form reset, moves the chip. Load it with
+defer so it runs after scripts that set the select's starting value. The
+switch is labelled from the select's aria-label, its <label> or its title.
+Disabled options and <optgroup> are not carried over.
+
+
+================================================================================
+13. VERSIONING NOTES
+================================================================================
+
+Additions:
+
+    2026-12  /exports/: standalone files beyond the stylesheet, listed in
+             /exports/manifest.json. First: the hover highlighter,
+             /exports/highlighter.css and /exports/highlighter.js; then
+             /exports/theme.js and /exports/selection-switch.js.
+             /style/export.css is unchanged and stays at its URL.
 
 Breaking changes:
 
@@ -633,14 +763,16 @@ Breaking changes:
              --site-search-* custom properties. No declarations changed; if you
              consume export.css, rename the classes in your markup.
 
-This export is a visual CSS contract, not a full component runtime. The stable
-public URL is:
+These exports are a visual contract plus a few narrow behaviours, not a full
+component runtime. The stable public URLs are:
 
     https://manik.cc/style/export.css
+    https://manik.cc/exports/<file>        (see /exports/manifest.json)
 
 The guide is available at:
 
     https://manik.cc/assets/export-guide.txt
 
-If a future project needs portable behavior, prefer a narrow ESM module for that
-single behavior instead of reviving broad global scripts.
+When another behaviour becomes worth sharing, export it the same way: one
+narrow, self-running script per behaviour, listed in the manifest, rather
+than a broad global script.

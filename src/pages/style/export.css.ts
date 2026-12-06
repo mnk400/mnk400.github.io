@@ -1,18 +1,9 @@
 import type { APIRoute } from 'astro';
-import { compile } from 'sass';
-import { join } from 'node:path';
+import { findExport } from '../../exports/manifest.ts';
+import { buildExport } from '../../exports/build.ts';
 
 export const prerender = true;
 
-export const GET: APIRoute = () => {
-  const source = join(process.cwd(), 'src/styles/export.scss');
-  const result = compile(source, {
-    style: 'compressed',
-  });
-
-  return new Response(result.css, {
-    headers: {
-      'Content-Type': 'text/css; charset=utf-8',
-    },
-  });
-};
+// The original export, kept at its first URL. Registered in
+// src/exports/manifest.ts like every other export.
+export const GET: APIRoute = ({ site }) => buildExport(findExport('/style/export.css'), site!);

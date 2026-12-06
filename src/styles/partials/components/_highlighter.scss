@@ -3,8 +3,11 @@
 // =============================================================================
 // HIGHLIGHTER — src/lib/interaction
 // =============================================================================
-// The machinery behind the highlight-* mixins. Site-only: the CSS export
-// keeps the hover-fallback hovers.
+// The machinery behind the highlight-* mixins. Not in export.css, which keeps
+// the hover-fallback hovers, but published on its own as
+// /exports/highlighter.css (src/styles/exports/highlighter.scss) alongside
+// /exports/highlighter.js: a change here is a public change, so update
+// export-guide.txt with it.
 
 // The engine writes the box onto its scope every frame, and its pseudo-element
 // reads it by inheritance: WebKit doesn't restyle a pseudo that `inherit`s a
