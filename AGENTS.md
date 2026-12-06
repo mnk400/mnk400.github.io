@@ -107,9 +107,9 @@ Custom events are declared once in `src/lib/events.ts` (`SiteEvents`) and regist
 ### Theme System
 
 Nine themes defined in `src/styles/partials/base/_variables.scss`, toggled via `data-theme` on
-`<html>`. State logic lives in `src/lib/theme.ts`; the footer's theme button (`Footer.astro`) cycles
-through them with `cycleTheme()`. The same module ships as `/exports/theme.js`, so the theme
-list reaches other projects from here.
+`<html>`. State logic lives in `src/lib/theme.ts`; `src/lib/appearance.ts` applies it on every
+navigation and wires the footer's `[data-theme-cycle]` button to `cycleTheme()`. `appearance.ts`
+ships as `/exports/theme.js`, so the theme list reaches other projects from here.
 
 `Default.astro` also contains an inline pre-paint script that applies the theme before first
 paint to avoid a flash. It deliberately duplicates the resolution logic in ES5 but sources its
@@ -194,18 +194,17 @@ standalone behaviours.
 - **`src/styles/export.scss`** — the design system, served at `/style/export.css` (its original
   URL, kept by `src/pages/style/export.css.ts`). Deliberately narrower than `main.scss`: no
   header, footer, view transitions, page-specific styles, or JS assumptions.
-- **`src/styles/exports/`** — SCSS entry files for other exported stylesheets, each `@use`-ing
-  the partials it ships (e.g. `highlighter.scss`).
-- **`src/exports/scripts/`** — entry files for exported scripts that adapt site modules to plain
-  pages (e.g. `theme.ts` applies the theme on load and wires `[data-theme-cycle]`).
 - **`public/assets/export-guide.txt`** — plain-text reference for agents on other codebases,
   served at `/assets/export-guide.txt`.
 
-**Adding an export:** add an entry to `src/exports/manifest.ts` (a stylesheet also gets an entry
-file in `src/styles/exports/`), then document it in `export-guide.txt` under "More exports" and
-"Versioning notes". An exported script runs on pages that aren't Astro: anything it does on
-`astro:*` events must also work, or do nothing harmlessly, when those never fire. Export paths
-are public: renaming or removing one is a breaking change.
+**Adding an export:** add an entry to `src/exports/manifest.ts` whose `source` is the site module
+itself, then document it in `export-guide.txt` under "More exports" and "Versioning notes". No
+adapter files: `mount()` also runs on pages without `<ClientRouter />` (once, on DOM ready), so a
+module that wires its elements through `mount()` already works elsewhere. If a module needs a
+wrapper to work on a plain page, fix the module. Anything else it does on `astro:*` events must
+do nothing harmlessly when those never fire. Styles for an exported script go in `export.scss`,
+gated on an attribute the script sets, not in a separate stylesheet. Export paths are public:
+renaming or removing one is a breaking change.
 
 **When to update `export-guide.txt`:** any time you change something the export ships — design
 tokens in `_variables.scss`, mixins, the component partials listed in `export.scss`
@@ -213,7 +212,8 @@ tokens in `_variables.scss`, mixins, the component partials listed in `export.sc
 in `_helpers.scss`, or `layout/_wrapper.scss`. Adding, removing, or renaming a CSS class or
 variable, or changing behavior, means updating the guide. So does changing anything else a
 manifest entry builds from (its `source` and what that imports) — today `src/lib/interaction/`,
-`_highlighter.scss`, `src/lib/theme.ts` and `src/lib/selection-controls.ts`. Don't update it for changes to `partials/pages/`, `partials/charms/`,
+`_highlighter.scss`, `src/lib/appearance.ts`, `src/lib/theme.ts`, `src/lib/lifecycle.ts` and
+`src/lib/selection-controls.ts`. Don't update it for changes to `partials/pages/`, `partials/charms/`,
 header/footer, or site-specific scripts.
 
 ## Deployment

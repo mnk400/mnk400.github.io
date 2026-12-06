@@ -10,7 +10,6 @@ import { themes } from '../lib/theme.ts';
 
 <script>
   import { mount } from '../lib/lifecycle.ts';
-  import { cycleTheme } from '../lib/theme.ts';
 
   mount('[data-home-clock]', ({ root, find }) => {
     const clock = find<HTMLTimeElement>('[data-local-time]');
@@ -35,15 +34,5 @@ import { themes } from '../lib/theme.ts';
     return () => window.clearTimeout(timeout);
   });
 
-  // Steps through the themes in order (cycleTheme). The visible name is CSS's.
-  mount('[data-theme-cycle]', ({ root }) => {
-    const label = () => {
-      root.setAttribute('aria-label', `Theme: ${document.documentElement.dataset.theme}. Next theme`);
-    };
-    label();
-    root.addEventListener('click', () => {
-      cycleTheme();
-      label();
-    });
-  });
+  // The theme button ([data-theme-cycle]) is wired by src/lib/appearance.ts.
 </script>

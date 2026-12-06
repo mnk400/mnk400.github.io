@@ -34,6 +34,9 @@ export async function buildExport(entry: ExportEntry, site: URL): Promise<Respon
         input: file,
         write: false,
         logLevel: 'warn',
+        // Sources are site modules, so they have exports of their own. A
+        // script runs rather than being imported: those stay unnamed.
+        checks: { missingNameOptionForIifeExport: false },
         output: { format: 'iife', minify: true },
       });
       if (output.length !== 1 || output[0].type !== 'chunk') {

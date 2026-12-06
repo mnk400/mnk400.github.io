@@ -74,6 +74,8 @@ by the consuming project.
     partials/components/range-slider  .range-slider and .range-slider__value
     partials/components/image-zoom Image zoom overlay classes
     partials/components/icon       .icon sizing and alignment
+    partials/components/highlighter  styles for /exports/highlighter.js; inert
+                                     until that script runs (section 12)
 
 One component owns one partial: the .astro file, its root block class, and its
 SCSS partial share a name. Deleting a component deletes all of its CSS.
@@ -341,9 +343,8 @@ Selection switch visual contract:
     </div>
 
 The selected option is the one with aria-pressed="true" (there is no .active
-class); keep it in sync from your own click handling, or let
-/exports/selection-switch.js build and run it from a native <select>
-(section 12).
+class); keep it in sync from your own click handling, or load
+/exports/selection-controls.js (section 12) to run it.
 
 Search pill visual contract (was .site-search before the 2026-08 rename, see
 section 13):
@@ -618,15 +619,15 @@ file's URL, source, description and dependencies, is served at:
     https://manik.cc/exports/manifest.json
 
 Scripts are self-running and minified: load them with a plain
-<script src>, with no module loader or build step. Every file opens with a
-comment naming its URL and source, so a vendored copy says where it came
-from.
+<script src>, with no module loader or build step. Each is the site's own
+module for that behaviour, bundled as is, so it behaves exactly as it does on
+manik.cc. Every file opens with a comment naming its URL and source, so a
+vendored copy says where it came from.
 
 Hover highlighter
 -----------------
 
-    /exports/highlighter.css   requires /style/export.css
-    /exports/highlighter.js    requires both
+    /exports/highlighter.js    requires /style/export.css
 
 The gliding hover box from manik.cc (section 4, "Hover"): an accent box that
 moves between links, buttons and controls under a mouse or pen, and appears
@@ -634,8 +635,9 @@ for keyboard focus after a key that moves focus. Touch draws nothing; taps
 keep the browser's own feedback and :active.
 
     <link rel="stylesheet" href="https://manik.cc/style/export.css">
-    <link rel="stylesheet" href="https://manik.cc/exports/highlighter.css">
     <script defer src="https://manik.cc/exports/highlighter.js"></script>
+
+Its styles are part of export.css, inert until the script runs.
 
 No setup call. The script sets data-highlighter on <html>, which turns off
 the CSS hover fallback, and finds its own targets:
@@ -662,17 +664,14 @@ one target, set on it:
 
 Things to know before adding it to a page:
 
-    Load both files. The script turns off the CSS hover fallback as soon as
-    it runs, so without highlighter.css a page has no hovers at all.
-
     A target needs a scope. Lookup stops short of <body>, so a link that
     sits on bare page background outside any .wrapper (declared as a scope
-    by highlighter.css) gets no box, and no fallback hover either. Keep
+    once the script runs) gets no box, and no fallback hover either. Keep
     clickable things inside .wrapper or a declared scope.
 
     It styles the scopes it uses. The first time a box paints in an
     ancestor, that ancestor gets data-highlight-slot (and
-    data-highlight-static if it was position: static); highlighter.css
+    data-highlight-static if it was position: static); export.css
     then gives it isolation: isolate, and position: relative where it was
     static. An absolutely positioned child anchored further out will
     re-anchor to it.
@@ -693,35 +692,42 @@ keeps <meta name="theme-color"> in step. Resolution matches the site: a
 
     <script src="https://manik.cc/exports/theme.js"></script>
     ...
-    <button type="button" data-theme-cycle><span data-theme-label></span></button>
+    <button type="button" data-theme-cycle>theme</button>
 
     [data-theme-cycle]    a button that steps to the next theme (with the
                           site's background fade) and gets an aria-label
-                          naming the current one
-    [data-theme-label]    text set to the current theme's name
+                          naming the current one; buttons added after load
+                          work too, and get their label on the first click
 
-Selection switch from a <select>
---------------------------------
+To show the current name, key it off <html data-theme> in CSS, as manik.cc's
+footer does.
 
-    /exports/selection-switch.js   requires /style/export.css
+Selection switch and dropdown
+-----------------------------
 
-Turns any <select data-selection-switch> into the selection switch from
-section 7, built by the same code as the site's:
+    /exports/selection-controls.js   requires /style/export.css
 
-    <select name="format" aria-label="Format" data-selection-switch>
-      <option value="a">Default</option>
-      <option value="b">Video</option>
-    </select>
-    <script defer src="https://manik.cc/exports/selection-switch.js"></script>
+Runs the selection switch and selection dropdown from section 7, with the
+site's own code. Write their markup, mark each root, and give every option a
+data-value:
 
-The <select> stays in the page, hidden, and remains the source of truth:
-forms submit it, and code that reads select.value or listens for change
-keeps working. Picking a chip sets the select and fires change on it; a
-change fired on the select, or a form reset, moves the chip. Load it with
-defer so it runs after scripts that set the select's starting value. The
-switch is labelled from the select's aria-label, its <label> or its title.
-Disabled options and <optgroup> are not carried over.
+    <div class="selection-switch" aria-label="View" data-selection-switch>
+      <button class="switch-option" type="button" data-value="grid" aria-pressed="true">Grid</button>
+      <button class="switch-option" type="button" data-value="list" aria-pressed="false">List</button>
+    </div>
 
+    <div class="selection-dropdown" data-selection-dropdown>
+      ...the section 7 markup, each option with data-value...
+    </div>
+
+    <script defer src="https://manik.cc/exports/selection-controls.js"></script>
+
+Picking an option updates aria-pressed / aria-selected (and the dropdown's
+trigger text) and fires selection:change on the root, bubbling, with the
+value in event.detail.value. Every switch is moved into a new
+.selection-switch-wrap that also holds two chevron buttons, shown when the
+switch overflows its width; style the wrap, not the switch, as a layout child.
+Elements present when the DOM is parsed are wired; ones added later are not.
 
 ================================================================================
 13. VERSIONING NOTES
@@ -730,12 +736,19 @@ Disabled options and <optgroup> are not carried over.
 Additions:
 
     2026-12  /exports/: standalone files beyond the stylesheet, listed in
-             /exports/manifest.json. First: the hover highlighter,
-             /exports/highlighter.css and /exports/highlighter.js; then
-             /exports/theme.js and /exports/selection-switch.js.
-             /style/export.css is unchanged and stays at its URL.
+             /exports/manifest.json: /exports/highlighter.js,
+             /exports/theme.js and /exports/selection-controls.js.
+             export.css gains the highlighter's styles, inert until
+             highlighter.js runs.
 
 Breaking changes:
+
+    2026-12  Same-day reshuffle of the first /exports/ files, each now the
+             site module itself rather than a wrapper: /exports/highlighter.css
+             is folded into export.css; /exports/selection-switch.js (which
+             built chips from a <select>) is replaced by
+             /exports/selection-controls.js, which runs chip markup you write;
+             /exports/theme.js no longer fills [data-theme-label].
 
     2026-11  .image-upload's frame and caption are now the shared .media-frame
              (partials/components/media-frame), wrapped in a .media-frame that

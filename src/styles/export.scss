@@ -1,6 +1,7 @@
 // Public CSS export for projects that want manik.cc's reusable visual system.
 // Keep this narrower than the site bundle: no page-specific styles, no header,
-// no footer, no view transitions, and no JavaScript/runtime assumptions.
+// no footer, no view transitions, and nothing that needs JavaScript. The one
+// script-driven partial, the highlighter, is inert until its script runs.
 
 // Base styles
 @use "partials/base/variables" as *;
@@ -28,6 +29,11 @@
 @use "partials/components/range-slider";
 @use "partials/components/image-zoom";
 @use "partials/components/icon";
+
+// Inert until /exports/highlighter.js flags <html>; the .wrapper scope waits
+// for that flag so pages without the script keep a plain .wrapper.
+// :where keeps the rule at .wrapper's own specificity, so a page's styles win.
+@use "partials/components/highlighter" with ($wrapper: ":where(:root[data-highlighter]) .wrapper");
 
 // Utilities
 @use "partials/utilities/helpers";

@@ -1,5 +1,5 @@
 // Theme state utility. Pure module — no DOM event registration here, that
-// lives in src/components/Footer.astro.
+// lives in src/lib/appearance.ts.
 
 export interface Theme {
   name: string;
@@ -61,8 +61,8 @@ export function applyTheme(name: string, doc: Document = document): void {
 }
 
 /** Persists and applies, with a 500ms transition class on html+body so the
- * change animates instead of snapping. Used by user interaction (the
- * footer's theme button) — the pre-paint init in Default.astro deliberately bypasses this so
+ * change animates instead of snapping. Used by user interaction
+ * ([data-theme-cycle] buttons, src/lib/appearance.ts) — the pre-paint init in Default.astro deliberately bypasses this so
  * initial paint stays instant. */
 export function setTheme(name: string): void {
   if (!isValid(name)) return;
@@ -80,7 +80,7 @@ export function setTheme(name: string): void {
 
 /** Steps to the theme after the one applied to the page, and returns it. Reads
  * the applied theme rather than getActiveTheme(), which a ?theme= link would
- * pin. Shared by the footer button and the /exports/theme.js cycle button. */
+ * pin. Used by [data-theme-cycle] buttons (src/lib/appearance.ts). */
 export function cycleTheme(): string {
   const i = themeNames.indexOf(document.documentElement.dataset.theme ?? '');
   const next = themeNames[(i + 1) % themeNames.length];

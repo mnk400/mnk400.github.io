@@ -8,6 +8,9 @@
 // `mount()` is the entry point for page and component scripts. `pageSignal()`
 // and `untilSwap()` are the primitives it is built on, for code that runs
 // outside a mount (shared libs called from one).
+//
+// It also works on plain pages, so a module that only calls mount() can be
+// exported as is (src/exports/manifest.ts).
 
 let controller: AbortController | null = null;
 
@@ -59,7 +62,7 @@ export function mount(
 ): void {
   const report = (error: unknown) => console.error(`mount(${selector}) failed:`, error);
 
-  document.addEventListener('astro:page-load', () => {
+  const run = () => {
     for (const root of document.querySelectorAll<HTMLElement>(selector)) {
       if (mounted.has(root)) continue;
       mounted.add(root);
@@ -83,5 +86,13 @@ export function mount(
         report(error);
       }
     }
-  });
+  };
+
+  document.addEventListener('astro:page-load', run);
+  // A page without <ClientRouter /> (an /exports/ script on another site)
+  // never fires astro:page-load, so it mounts once, when the DOM is parsed.
+  if (!document.querySelector('meta[name="astro-view-transitions-enabled"]')) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
+    else run();
+  }
 }

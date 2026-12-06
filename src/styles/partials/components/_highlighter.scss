@@ -3,11 +3,10 @@
 // =============================================================================
 // HIGHLIGHTER — src/lib/interaction
 // =============================================================================
-// The machinery behind the highlight-* mixins. Not in export.css, which keeps
-// the hover-fallback hovers, but published on its own as
-// /exports/highlighter.css (src/styles/exports/highlighter.scss) alongside
-// /exports/highlighter.js: a change here is a public change, so update
-// export-guide.txt with it.
+// The machinery behind the highlight-* mixins. Also in export.css, for pages
+// that load /exports/highlighter.js: a change here is a public change, so
+// update export-guide.txt with it. Every rule waits on attributes the script
+// sets, except the .wrapper scope, which export.css gates on the script's flag.
 
 // The engine writes the box onto its scope every frame, and its pseudo-element
 // reads it by inheritance: WebKit doesn't restyle a pseudo that `inherit`s a
@@ -68,8 +67,10 @@
     initial-value: -1;
 }
 
+$wrapper: ".wrapper" !default;
+
 // The page itself is the outermost scope.
-.wrapper {
+#{$wrapper} {
     @include highlight-scope;
     position: relative;
 }
