@@ -255,6 +255,21 @@ export const paintingGalleryItems = [
       same_as: ['https://en.wikipedia.org/wiki/Peder_Severin_Kr%C3%B8yer'],
     },
   },
+  {
+    id: 'archive/paintings/twachtman',
+    title: 'John Henry Twachtman',
+    shortTitle: 'Twachtman',
+    tags: paintingTags,
+    image: '/assets/images/previews/paintings/twachtman.jpg',
+    years: '1875 - 1902',
+    works: '100',
+    order: 16,
+    source: 'https://mnk400.github.io/pipelines/paintings/twachtman/manifest.json',
+    description: 'American Impressionist of hushed snowscapes, misty harbors, and the brook behind his Connecticut farm.',
+    entity: {
+      same_as: ['https://en.wikipedia.org/wiki/John_Henry_Twachtman'],
+    },
+  },
 ] satisfies PaintingGalleryItemData[];
 
 export const paintingMoreItems = [
