@@ -50,6 +50,50 @@ export const appProductItems = [
       },
     ],
   },
+  {
+    id: 'apps/synonym',
+    title: 'Synonym',
+    tags: ['app', 'macos', 'swiftui', 'apple-intelligence', 'images'],
+    kind: 'native',
+    description: 'Native macOS app that renames screenshots and images based on their content, on-device',
+    image: '/assets/images/previews/synonym.jpg',
+    icon: 'https://raw.githubusercontent.com/mnk400/synonym/master/docs/icon.png',
+    tagline: 'Intelligently rename screenshots and image files based on their content, completely locally on your Mac.',
+    repo: 'mnk400/synonym',
+    install: [
+      {
+        label: 'Build',
+        command: 'git clone https://github.com/mnk400/synonym && cd synonym && scripts/bundle.sh',
+        displayCommand: 'scripts/bundle.sh',
+      },
+    ],
+    meta: ['macOS 27+', 'Apple Intelligence'],
+    heroImage: 'https://raw.githubusercontent.com/mnk400/synonym/master/docs/hero.jpg',
+    heroImageWidth: 2243,
+    heroImageHeight: 1495,
+    features: [
+      {
+        icon: 'cpu',
+        title: 'On-device',
+        body: "Uses Apple's on-device models to rename your screenshots, or really any photo.",
+      },
+      {
+        icon: 'calendar-blank',
+        title: 'Keeps the details',
+        body: 'Dates and meaningful words in the old names are kept when relevant.',
+      },
+      {
+        icon: 'arrow-counter-clockwise',
+        title: 'Undo',
+        body: 'Undo a single rename or a whole batch, or restore original names from History at any time.',
+      },
+      {
+        icon: 'folder-open',
+        title: 'Automations',
+        body: 'Watch your screenshots folder, or any other folder, and name new images automatically.',
+      },
+    ],
+  },
 ] satisfies ProductItemData[];
 
 export const appMoreItems = appProductItems;

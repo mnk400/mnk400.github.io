@@ -1,0 +1,18 @@
+---
+import ProductPage from '../../components/ProductPage.astro';
+import ZoomableImage from '../../components/ZoomableImage.astro';
+import { appProductItems } from '../../data/more/apps.ts';
+
+const product = appProductItems.find((item) => item.id === 'apps/synonym')!;
+const docs = 'https://raw.githubusercontent.com/mnk400/synonym/master/docs';
+---
+<ProductPage product={product}>
+  <div class="stack stack--sm">
+    <div class="product__screenshot">
+      <ZoomableImage src={`${docs}/automations.jpg`} alt="Automations for Downloads and Screenshots" width={1440} height={960} />
+    </div>
+    <div class="product__screenshot">
+      <ZoomableImage src={`${docs}/history.jpg`} alt="History of past renames" width={1440} height={960} />
+    </div>
+  </div>
+</ProductPage>

@@ -102,6 +102,10 @@
 
     &__release {
         display: contents;
+
+        // display: contents beats the UA [hidden] rule; without this a repo
+        // with no releases still shows the version's trailing "·".
+        &[hidden] { display: none; }
     }
 
     &__release-version {

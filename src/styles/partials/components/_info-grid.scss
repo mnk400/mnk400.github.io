@@ -21,6 +21,7 @@
     grid-template-areas:
         "icon title"
         ". body";
+    align-content: start;
     column-gap: var(--spacing-md);
     row-gap: var(--spacing-2xs);
     padding: var(--spacing-md);
