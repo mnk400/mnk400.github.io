@@ -33,10 +33,13 @@ const repo = app.repo && `https://github.com/${app.repo}`;
   wide
 >
   <div class="app" style={app.backdrop ? `--app-backdrop:url("${app.backdrop}")` : undefined}>
+    {/* Behind a Mac video is its still, not the bare wallpaper: Safari shows what's
+        behind for a moment when you come back to it. */}
     {shots.length > 0 && (
       <section
         class:list={['app__stage', `app__stage--${app.platform}`]}
         aria-label={`${app.title} in use`}
+        style={app.platform === 'macos' ? `--app-backdrop:url("${shots[0].src}")` : undefined}
       >
         {app.platform === 'ios' ? (
           <div class="app__phones" tabindex="0" role="group" aria-label="Screenshots">
