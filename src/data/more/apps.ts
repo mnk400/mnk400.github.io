@@ -37,8 +37,8 @@ export const appProductItems = [
         shot: {
           src: `${images}/gulp/shots/logs.webp`,
           alt: 'A failed Pinterest download with its log open, showing a 403 Forbidden error, with Retry and Hide Log beside it',
-          width: 1080,
-          height: 1270,
+          width: 1280,
+          height: 1504,
         },
         title: 'Readable logs',
         body: 'Easily find out from the logs why a download failed. After the fix, you can retry from the same row.',
@@ -47,8 +47,8 @@ export const appProductItems = [
         shot: {
           src: `${images}/gulp/shots/again.webp`,
           alt: 'The same Flickr album downloaded twice, a week apart: the second time, 212 of its 226 files were skipped',
-          width: 1080,
-          height: 540,
+          width: 1280,
+          height: 640,
         },
         title: 'No repeats',
         body: 'Skip the files from a link that you’ve already downloaded in the past. Good for a link that’s still growing with content.',
@@ -102,8 +102,8 @@ export const appProductItems = [
         shot: {
           src: `${images}/synonym/shots/automations.webp`,
           alt: 'The Automations tray, with Downloads and Screenshots switched on',
-          width: 1000,
-          height: 516,
+          width: 1280,
+          height: 660,
         },
         title: 'Automatic names',
         body: 'Select a directory like Screenshots or Downloads, and any new image added there will be automatically renamed.',

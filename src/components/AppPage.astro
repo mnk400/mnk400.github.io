@@ -22,7 +22,7 @@ const features = await Promise.all((app.features ?? []).map(async (feature) => (
 // A feature with something to look at joins the gallery; the rest share columns.
 const pieces = features.filter((feature) => feature.picture || feature.shot);
 const columns = features.filter((feature) => !pieces.includes(feature));
-// Feature pictures all grow to one width, whatever they're cropped to.
+// How wide feature pictures grow; each app's script takes them at this size.
 const ZOOM_WIDTH = 640;
 const repo = app.repo && `https://github.com/${app.repo}`;
 ---
