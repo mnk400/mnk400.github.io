@@ -59,6 +59,7 @@ export const appProductItems = [
           alt: 'A wall of icons of sites Gulp can download from, such as Flickr, Reddit, Instagram, DeviantArt and Bluesky',
           width: 1080,
           height: 464,
+          zoom: false,
         },
         title: 'Hundreds of sites',
         body: 'If gallery-dl supports it, so does Gulp. Gulp follows your gallery-dl config file, for all your login and auth needs.',

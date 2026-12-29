@@ -124,6 +124,40 @@ html:has(.image-zoom-overlay[open]) {
     backface-visibility: hidden;
 }
 
+// An inline one that has no room to grow is just a picture.
+[data-zoomable="inline"]:not([role="button"]) {
+    cursor: auto;
+}
+
+// The inline zoom's layer: laid out in the page, so its image scrolls along.
+.image-zoom-inline {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 0;
+    max-width: none;
+    height: 0;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+
+    &::backdrop {
+        background: none;
+    }
+
+    .image-zoom-backdrop.active {
+        opacity: 0.85;
+    }
+
+    .image-zoom-clone {
+        max-width: none;
+        cursor: zoom-out;
+        @include soft-outline;
+    }
+}
+
 // Backdrop overlay
 .image-zoom-backdrop {
     position: fixed;

@@ -19,6 +19,8 @@ export interface ProductShot {
   height: number;
   /** On a Mac app's stage: a silent loop that plays over `src`, its first frame. */
   video?: string;
+  /** false for a picture with nothing to look closer at. */
+  zoom?: false;
 }
 
 /** Something the app does. With a picture it gets a row, without one a column. */

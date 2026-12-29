@@ -2,6 +2,7 @@
 // data-backed galleries. Navigation is a native scrolling surface with only
 // the slides near the current one mounted; temporary clones exist only for
 // the thumbnail-to-viewer opening and closing morphs.
+// `data-zoomable="inline"` images skip the viewer and grow in place (inline.ts).
 
 import {
   createZoomImage,
@@ -19,6 +20,7 @@ import {
   type ZoomRect,
 } from './motion.ts';
 import { allowPixelReads } from '../images.ts';
+import { canZoomInline, closeInlineZoom, openInlineZoom } from './inline.ts';
 import {
   createZoomView,
   destroyZoomView,
@@ -542,17 +544,36 @@ function handleImageActivation(event: MouseEvent | KeyboardEvent) {
   if (event instanceof KeyboardEvent && event.key !== 'Enter' && event.key !== ' ') return;
   const img = (event.target as HTMLElement | null)?.closest<HTMLImageElement>('[data-zoomable]');
   if (!img || img.tagName !== 'IMG') return;
+  const inline = isInline(img);
+  if (inline && !canZoomInline(img)) return;
   event.preventDefault();
   event.stopPropagation();
-  void openZoom(img);
+  void (inline ? openInlineZoom(img) : openZoom(img));
+}
+
+function isInline(img: HTMLImageElement): boolean {
+  return img.dataset.zoomable === 'inline';
+}
+
+// An inline image is only a button while it has room to grow.
+function syncInlineImages() {
+  document.querySelectorAll<HTMLImageElement>('img[data-zoomable="inline"]').forEach((image) => {
+    if (canZoomInline(image)) decorateImage(image);
+    else ['tabindex', 'role', 'aria-label'].forEach((name) => image.removeAttribute(name));
+  });
+}
+
+function decorateImage(image: HTMLImageElement) {
+  if (!image.hasAttribute('tabindex')) image.tabIndex = 0;
+  if (!image.hasAttribute('role')) image.setAttribute('role', 'button');
+  if (!image.hasAttribute('aria-label')) image.setAttribute('aria-label', `Open ${image.alt || 'image'}`);
 }
 
 function decorateZoomableImages(root: ParentNode = document) {
   root.querySelectorAll<HTMLImageElement>('img[data-zoomable]').forEach((image) => {
-    if (!image.hasAttribute('tabindex')) image.tabIndex = 0;
-    if (!image.hasAttribute('role')) image.setAttribute('role', 'button');
-    if (!image.hasAttribute('aria-label')) image.setAttribute('aria-label', `Open ${image.alt || 'image'}`);
+    if (!isInline(image)) decorateImage(image);
   });
+  syncInlineImages();
 }
 
 document.addEventListener('click', handleImageActivation);
@@ -560,5 +581,7 @@ document.addEventListener('keydown', handleImageActivation);
 document.addEventListener('astro:page-load', () => decorateZoomableImages());
 document.addEventListener('astro:before-swap', () => {
   closeZoom({ skipRequest: true, immediate: true });
+  closeInlineZoom({ immediate: true });
 });
+window.addEventListener('resize', syncInlineImages);
 decorateZoomableImages();

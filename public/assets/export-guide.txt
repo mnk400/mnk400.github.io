@@ -525,6 +525,7 @@ The CSS includes the overlay classes used by manik.cc's image zoom runtime:
     .image-zoom-detail
     .image-zoom-control-button
     .image-zoom-share
+    .image-zoom-inline
 
 For a directly opened image, `.image-zoom-overlay--closing-direct` is the sole
 visual closing state. Its descendant rules fade/scale the clone, fade controls,
@@ -563,13 +564,21 @@ transitions only `transform` and `opacity`, so changing top/left/width/height
 will not animate. Keep the clone on the thumbnail source: swapping in a large
 original mid-morph stutters it.
 
+`data-zoomable="inline"` images grow in place instead of opening the viewer.
+Their dialog, `.image-zoom-inline`, is laid out in the page rather than the
+window and holds only a `.image-zoom-backdrop` (85% opaque when `.active`) and
+a `.image-zoom-clone`, so the page stays visible and can scroll. `data-zoom-width`
+sets how wide the image grows; without it, half its pixel width. The runtime
+gives the image role="button" only while it has room to grow, and the zoom-in
+cursor follows that role.
+
 The JavaScript runtime is not exported. Astro projects can copy
 `src/lib/image-zoom/` plus `ImageZoomTemplate.astro` if they want the same
 behavior, but should import only `image-zoom/index.ts`. Non-Astro projects should
 either supply equivalent template markup, implement their own runtime against
 these classes, or use a dedicated lightbox library.
-`image-zoom/index.ts` is the public controller; `view.ts` and `motion.ts` are
-private implementation modules. The runtime
+`image-zoom/index.ts` is the public controller; `view.ts`, `inline.ts` and
+`motion.ts` are private implementation modules. The runtime
 exports openZoom(img), closeZoom(),
 and openZoomGallery(items, initialIndex, options). Data-backed gallery items use
 stable IDs plus thumb/full sources and optional title, metadata, dimensions, and
@@ -740,6 +749,9 @@ Elements present when the DOM is parsed are wired; ones added later are not.
 ================================================================================
 
 Additions:
+
+    2026-12  Added the inline image zoom: `data-zoomable="inline"` and
+             .image-zoom-inline (section 9). The viewer is unchanged.
 
     2026-12  .wrapper--wide, a 720px column for pages led by pictures.
 

@@ -17,6 +17,10 @@ interface Props {
   /** Higher-res source the lightbox upgrades to once the thumb has opened. */
   fullSrc?: string;
   loading?: 'eager' | 'lazy';
+  /** `inline` grows it in place, over a dimmed page, instead of opening the viewer. */
+  zoom?: 'viewer' | 'inline';
+  /** How wide an inline one grows, if not to half its pixels. */
+  zoomWidth?: number;
   class?: string;
 }
 
@@ -29,13 +33,16 @@ const {
   meta,
   fullSrc,
   loading = 'lazy',
+  zoom = 'viewer',
+  zoomWidth,
   class: className,
 } = Astro.props;
 ---
 <img
   src={src}
   alt={alt}
-  data-zoomable
+  data-zoomable={zoom === 'inline' ? 'inline' : ''}
+  data-zoom-width={zoomWidth}
   width={width}
   height={height}
   loading={loading}

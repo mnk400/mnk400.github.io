@@ -68,7 +68,8 @@ Apps are an entry in `apps.ts` and a route rendering `<AppPage app={...}>`
 (`platform: 'ios'`, up to three screens in frames) alike. Everything on the page comes from the
 entry. A Mac shot is the real app in front of its painting, and can have a `video` that loops over it.
 They're taken by `scripts/shots.sh` in each app's own repo, never edited here.
-A feature gets a picture from its `shot`, or from the slot its `slot` names.
+A feature gets a picture from its `shot`, or from the slot its `slot` names. Shots grow in place when
+clicked (`<ZoomableImage zoom="inline">`, `src/lib/image-zoom/inline.ts`); `zoom: false` turns that off.
 Command-line tools use `ProductPage.astro`, which wraps their README.
 
 `src/integrations/more-check.ts` fails the build if an item has no built page, a listed item has

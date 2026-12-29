@@ -22,6 +22,8 @@ const features = await Promise.all((app.features ?? []).map(async (feature) => (
 // A feature with something to look at joins the gallery; the rest share columns.
 const pieces = features.filter((feature) => feature.picture || feature.shot);
 const columns = features.filter((feature) => !pieces.includes(feature));
+// Feature pictures all grow to one width, whatever they're cropped to.
+const ZOOM_WIDTH = 640;
 const repo = app.repo && `https://github.com/${app.repo}`;
 ---
 <Default
@@ -50,7 +52,7 @@ const repo = app.repo && `https://github.com/${app.repo}`;
             ))}
           </div>
         ) : (
-          shots.map(({ video, ...shot }) => video ? (
+          shots.map(({ video, zoom: _, ...shot }) => video ? (
             <video
               data-mount="app-video"
               poster={shot.src}
@@ -102,7 +104,9 @@ const repo = app.repo && `https://github.com/${app.repo}`;
         {pieces.map(({ title, body, shot, picture }) => (
           <div class="app__piece">
             <div class="app__picture">
-              {picture ? <Fragment set:html={picture} /> : <ZoomableImage {...shot!} />}
+              {picture ? <Fragment set:html={picture} />
+                : shot!.zoom === false ? <img src={shot!.src} alt={shot!.alt} width={shot!.width} height={shot!.height} loading="lazy" />
+                : <ZoomableImage src={shot!.src} alt={shot!.alt} width={shot!.width} height={shot!.height} zoom="inline" zoomWidth={ZOOM_WIDTH} />}
             </div>
             <div class="app__caption">
               <h2>{title}</h2>
