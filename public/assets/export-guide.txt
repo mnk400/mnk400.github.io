@@ -235,6 +235,12 @@ Use .wrapper to match the site content width:
       ...
     </main>
 
+Add .wrapper--wide for a page led by pictures (720px instead of 525px):
+
+    <main class="wrapper wrapper--wide">
+      ...
+    </main>
+
 Composition utilities:
 
     .stack          Grid stack with default gap
@@ -734,6 +740,8 @@ Elements present when the DOM is parsed are wired; ones added later are not.
 ================================================================================
 
 Additions:
+
+    2026-12  .wrapper--wide, a 720px column for pages led by pictures.
 
     2026-12  /exports/: standalone files beyond the stylesheet, listed in
              /exports/manifest.json: /exports/highlighter.js,

@@ -2,8 +2,14 @@
 import Icon from './Icon.astro';
 import type { MoreItem } from '../lib/more.ts';
 
+interface IndexItem extends MoreItem {
+  /** An app's plate: its icon on its wallpaper, instead of `image`. */
+  icon?: string;
+  backdrop?: string;
+}
+
 interface Props {
-  items: MoreItem[];
+  items: IndexItem[];
   idPrefix: string;
   emptyText?: string;
   useShortTitle?: boolean;
@@ -25,8 +31,11 @@ const {
       return (
         <a class="archive-index-card" href={item.url} aria-labelledby={titleId} data-highlight>
           <span class="archive-index-card__plate">
-            {item.image && (
-              <img src={item.image} alt="" loading="lazy" decoding="async" />
+            {(item.icon ? item.backdrop : item.image) && (
+              <img src={item.icon ? item.backdrop : item.image} alt="" loading="lazy" decoding="async" />
+            )}
+            {item.icon && (
+              <img class="archive-index-card__icon" src={item.icon} alt="" width="88" height="88" />
             )}
             {/* The count rides the plate so the caption below is only identity. */}
             {item.works && (

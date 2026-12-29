@@ -1,0 +1,400 @@
+@use "../base/variables" as *;
+@use "../base/mixins" as *;
+
+// =============================================================================
+// APP PAGE: AppPage.astro
+// =============================================================================
+//
+// A wide page (layout/_wrapper.scss), so a Mac window can stand at its real size.
+// One grid: three equal columns under the stage ($columns), and every block
+// starts and ends on the page's two edges. Each fact is said once.
+//
+// Spacing is the site's: --spacing-xl between blocks, --spacing-2xl around a
+// window. No dividers and no cards: what it does is a gallery, as in /archive/.
+
+$columns: repeat(3, minmax(0, 1fr));
+
+.app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-xl);
+
+    h2 {
+        margin: 0;
+        padding: 0;
+        font-size: var(--type-h3);
+        font-weight: 400;
+        line-height: 1.25;
+        letter-spacing: -0.006em;
+    }
+
+    // :where, so a stage's own window can set its type.
+    :where(p) {
+        margin: 0;
+        padding: 0;
+        color: var(--sec-text-color);
+        font-size: var(--type-body);
+        font-weight: 200;
+        line-height: 1.5;
+        letter-spacing: 0.006em;
+        text-wrap: balance;
+    }
+}
+
+// Under the stage, as its caption. What it is comes first and largest, then the
+// one button with any other way to install as a line under it, then the facts:
+// what it needs and how fresh it is. The words fill the icon's height.
+.app__header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "icon intro action"
+        "icon facts action";
+    align-content: center;
+    gap: var(--spacing-md) var(--spacing-xl);
+}
+
+.app__icon {
+    grid-area: icon;
+    align-self: center;
+    display: block;
+    width: 112px;
+    height: 112px;
+    background: none;
+    // A hairline that follows the icon's own corners, for pale ones on pale themes.
+    filter: drop-shadow(0 0 0.5px var(--translucent-high)) drop-shadow(0 0 0.5px var(--translucent-high));
+}
+
+.app__intro {
+    grid-area: intro;
+}
+
+.app__title {
+    margin: 0 0 var(--spacing-xs);
+    font-size: var(--type-title);
+    font-weight: 300;
+    letter-spacing: -0.022em;
+    line-height: 1.1;
+}
+
+.app__intro .app__tagline {
+    font-size: var(--type-lede);
+    line-height: 1.4;
+}
+
+.app__action {
+    grid-area: action;
+    display: grid;
+    align-content: center;
+    gap: var(--spacing-sm);
+
+    .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--spacing-sm);
+        box-sizing: border-box;
+        min-height: var(--control-height-lg);
+        padding-inline: var(--spacing-2xl);
+        font-weight: 500;
+        white-space: nowrap;
+        // The page's one main button, so nearer solid than the site's others.
+        @include highlight-surface(#{"rgb(from var(--contrast-overlay) r g b / 0.88)"}, var(--contrast-overlay-hover), solid);
+    }
+}
+
+// The quieter way to install: a light control under the filled one, its size.
+.app__install {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    min-height: var(--control-height-lg);
+    border-radius: var(--radius-md);
+    color: var(--sec-text-color);
+    @include meta-text;
+    @include highlight-control;
+    outline-offset: -1px; // as wide as the button above, outline included
+
+    code {
+        padding: 0;
+        background: none;
+        color: inherit;
+        font-size: 1em;
+        font-weight: 400;
+    }
+}
+
+// The icon says it to everyone else.
+.app__install-verb {
+    @include visually-hidden;
+}
+
+.app .app__facts {
+    grid-area: facts;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--spacing-lg);
+    @include meta-text;
+    line-height: 1.5;
+
+    [hidden] {
+        display: none;
+    }
+
+    // product-release.ts fills these; the comma is in the markup.
+    .product__release-version::after {
+        content: none;
+    }
+}
+
+// The app itself, on its wallpaper or, without one, on the theme's own tint.
+.app__stage {
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: var(--translucent-low) var(--app-backdrop, none) center / cover;
+    @include soft-outline;
+}
+
+// The screenshot or video brings its own wallpaper.
+.app__stage--macos {
+    > :is(img, video) {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+        outline: none;
+    }
+}
+
+.app__phones {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--spacing-2xl);
+    box-sizing: border-box;
+    width: 100%;
+    padding: 40px;
+}
+
+.app__phone {
+    position: relative;
+    padding: 5px;
+    border-radius: 32px;
+    background: #000;
+    outline: 1px solid rgba(255, 255, 255, 0.22);
+    outline-offset: -1px;
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 27px;
+    }
+
+    // The island, which simulator screenshots leave out.
+    &::after {
+        content: "";
+        position: absolute;
+        top: calc(5px + 1.6%);
+        left: 50%;
+        width: 29%;
+        aspect-ratio: 3.4;
+        translate: -50%;
+        border-radius: var(--radius-pill);
+        background: #000;
+    }
+}
+
+// Two phones stand larger and run off the bottom, like a lone window does.
+@media screen and (min-width: #{$breakpoint-mobile + 1}) {
+    .app__stage--ios:has(.app__phone:nth-child(2):last-child) {
+        align-items: start;
+        aspect-ratio: 4 / 3;
+
+        .app__phones {
+            padding: 48px 64px 0;
+        }
+    }
+}
+
+// What it does: pictures with a caption under each, two to a line on the
+// archive's gaps. Each piece spans a picture line and a caption line, so
+// neighbours' pictures end level however long the captions run.
+.app__gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-xl) var(--spacing-lg);
+}
+
+.app__piece {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: var(--spacing-md);
+}
+
+.app__picture {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    container-type: inline-size;
+    overflow: hidden;
+    padding: var(--spacing-xl) var(--spacing-lg);
+    border-radius: var(--radius-lg);
+    background: var(--translucent-low) var(--app-backdrop, none) top right / cover;
+    @include soft-outline;
+
+    // Each looks at another part of the wallpaper.
+    .app__piece:nth-child(even) & {
+        background-position: bottom right;
+    }
+
+    // A screenshot brings its own, and its shape.
+    &:has(> img) {
+        grid-template-rows: minmax(0, 1fr);
+        padding: 0;
+    }
+
+    > img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        outline: none;
+    }
+}
+
+.app__caption {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-2xs);
+
+    h2 {
+        font-size: var(--type-body);
+    }
+
+    // Fills the picture's width: evened out, three lines leave a third empty.
+    p {
+        font-size: var(--type-meta);
+        line-height: 1.4;
+        text-wrap: wrap;
+    }
+}
+
+// An odd one out: the first stands tall beside the next two.
+@media screen and (min-width: #{$breakpoint-mobile + 1}) {
+    .app__piece:first-child:nth-last-child(odd) {
+        grid-row: span 4;
+
+        .app__picture {
+            position: relative;
+            grid-row: span 3;
+        }
+
+        // As tall as its neighbours make it, whatever its own shape.
+        &:not(:last-child) .app__picture > img {
+            position: absolute;
+            inset: 0;
+        }
+
+        &:last-child {
+            grid-column: 1 / -1;
+            grid-row: span 2;
+
+            .app__picture {
+                grid-row: auto;
+            }
+        }
+    }
+}
+
+// Features with nothing to show: just the captions, three to a line.
+.app__features {
+    display: grid;
+    grid-template-columns: $columns;
+    gap: var(--spacing-xl) var(--spacing-lg);
+}
+
+// This app's own links; the breadcrumb leads to the other apps.
+.app__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-xs) var(--spacing-lg);
+    color: var(--sec-text-color);
+    @include meta-text;
+
+    a {
+        color: inherit;
+        @include highlight-text;
+    }
+}
+
+// At the far edge, or on a line of its own where that doesn't fit.
+.app .app__note {
+    margin: 0 0 0 auto;
+    @include meta-text;
+
+    @media screen and (max-width: $breakpoint-mobile) {
+        order: -1;
+        width: 100%;
+    }
+}
+
+@media screen and (max-width: $breakpoint-mobile) {
+    .app__header {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+            "icon intro"
+            "action action"
+            "facts facts";
+        gap: var(--spacing-lg);
+    }
+
+    .app__icon {
+        width: 72px;
+        height: 72px;
+    }
+
+    // The version arrives late and would wrap, moving the page; a command for a
+    // Mac's terminal is no use here.
+    .app__release,
+    .app__install {
+        display: none;
+    }
+
+    // Trims the wallpaper at the sides to the strip a close-up has.
+    .app__stage--macos > :is(img, video) {
+        aspect-ratio: 4 / 3;
+    }
+
+    // Phones keep a readable size and scroll sideways.
+    .app__phones {
+        grid-auto-columns: 62%;
+        gap: var(--spacing-xl);
+        padding: var(--spacing-2xl);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .app__phone {
+        scroll-snap-align: center;
+    }
+
+    .app__gallery,
+    .app__features {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .app__picture {
+        padding: var(--spacing-xl) var(--spacing-md);
+    }
+}

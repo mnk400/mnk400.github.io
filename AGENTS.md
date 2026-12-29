@@ -63,6 +63,14 @@ description or image: `Page` reads them from the entry, so the listing and the p
 can't drift. Families that need extra fields extend the base type
 (`PaintingGalleryItemData extends MoreItemData` in `paintings.ts` is the pattern to copy).
 
+Apps are an entry in `apps.ts` and a route rendering `<AppPage app={...}>`
+(`src/components/AppPage.astro`), for Mac (`platform: 'macos'`, one window on the stage) and iPhone
+(`platform: 'ios'`, up to three screens in frames) alike. Everything on the page comes from the
+entry. A Mac shot is the real app in front of its painting, and can have a `video` that loops over it.
+They're taken by `scripts/shots.sh` in each app's own repo, never edited here.
+A feature gets a picture from its `shot`, or from the slot its `slot` names.
+Command-line tools use `ProductPage.astro`, which wraps their README.
+
 `src/integrations/more-check.ts` fails the build if an item has no built page, a listed item has
 no description (its page would ship the site-wide meta description), or a group has no
 `categories.ts` entry.

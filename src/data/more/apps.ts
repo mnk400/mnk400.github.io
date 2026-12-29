@@ -1,99 +1,132 @@
-import type { ProductItemData } from './products.ts';
+import type { AppItemData } from './products.ts';
+import type { MoreItemData } from './types.ts';
+
+const images = '/assets/images/apps';
 
 export const appProductItems = [
   {
     id: 'apps/gulp',
     title: 'Gulp',
     tags: ['app', 'macos', 'swiftui', 'gallery-dl'],
-    kind: 'native',
+    platform: 'macos',
     description: 'Native macOS app for gallery-dl with history and log management',
     redirectFrom: ['/more/gulp'],
-    icon: 'https://raw.githubusercontent.com/mnk400/Gulp/main/Assets/gulp.png',
-    tagline: 'A native macOS front-end for gallery-dl, built with SwiftUI.',
+    icon: `${images}/gulp/icon.png`,
     repo: 'mnk400/Gulp',
-    download: {
+    releases: true,
+    action: {
       url: 'https://github.com/mnk400/Gulp/releases/latest',
-      label: 'Download for macOS 26+',
-      icon: 'apple-logo',
+      label: 'Download',
+      icon: 'apple',
     },
-    install: [
+    facts: 'Needs macOS 26 and gallery-dl',
+    note: 'First launch: allow it in System Settings > Privacy & Security',
+    backdrop: `${images}/gulp/waterloo.webp`,
+    // Taken by scripts/shots.sh in the Gulp repo; run it there after a UI change.
+    shots: [
       {
-        label: 'Homebrew',
-        command: 'brew tap mnk400/tap && brew install --cask gulp --no-quarantine',
-        displayCommand: 'brew install --cask gulp',
+        src: `${images}/gulp/shots/window.webp`,
+        video: `${images}/gulp/shots/download.mp4`,
+        alt: 'Gulp’s window: a wikiart.org link is pasted into the field at the top, and its 18 files download into the list of past downloads',
+        width: 1440,
+        height: 960,
       },
     ],
-    meta: ['macOS 26+', 'Free & open source'],
-    heroImage: 'https://raw.githubusercontent.com/mnk400/Gulp/main/Assets/ui.png',
-    heroImageWidth: 2081,
-    heroImageHeight: 1426,
     features: [
       {
-        icon: 'clock-counter-clockwise',
-        title: 'Download history',
-        body: 'Revisit past downloads and rerun them whenever you want.',
+        shot: {
+          src: `${images}/gulp/shots/logs.webp`,
+          alt: 'A failed Pinterest download with its log open, showing a 403 Forbidden error, with Retry and Hide Log beside it',
+          width: 1080,
+          height: 1270,
+        },
+        title: 'Readable logs',
+        body: 'Easily find out from the logs why a download failed. After the fix, you can retry from the same row.',
       },
       {
-        icon: 'list-bullets',
-        title: 'Per-download logs',
-        body: 'Inspect what gallery-dl saw, even after the run completes.',
+        shot: {
+          src: `${images}/gulp/shots/again.webp`,
+          alt: 'The same Flickr album downloaded twice, a week apart: the second time, 212 of its 226 files were skipped',
+          width: 1080,
+          height: 540,
+        },
+        title: 'No repeats',
+        body: 'Skip the files from a link that you’ve already downloaded in the past. Good for a link that’s still growing with content.',
       },
       {
-        icon: 'globe',
-        title: 'Wide support',
-        body: 'Anywhere gallery-dl goes, Gulp goes out of the box.',
-      },
-      {
-        icon: 'app-window',
-        title: 'Native SwiftUI',
-        body: 'Lightweight; small native macOS binary.',
+        shot: {
+          src: `${images}/gulp/sites.webp`,
+          alt: 'A wall of icons of sites Gulp can download from, such as Flickr, Reddit, Instagram, DeviantArt and Bluesky',
+          width: 1080,
+          height: 464,
+        },
+        title: 'Hundreds of sites',
+        body: 'If gallery-dl supports it, so does Gulp. Gulp follows your gallery-dl config file, for all your login and auth needs.',
       },
     ],
+    install: {
+      label: 'brew install',
+      command: 'brew install --cask mnk400/tap/gulp',
+    },
   },
   {
     id: 'apps/synonym',
     title: 'Synonym',
     tags: ['app', 'macos', 'swiftui', 'apple-intelligence', 'images'],
-    kind: 'native',
-    description: 'Native macOS app that renames screenshots and images based on their content, on-device',
+    platform: 'macos',
+    description: 'Automatically rename your screenshots and photos based on what’s in them, locally on your Mac',
     image: '/assets/images/previews/synonym.jpg',
-    icon: 'https://raw.githubusercontent.com/mnk400/synonym/master/docs/icon.png',
-    tagline: 'Intelligently rename screenshots and image files based on their content, completely locally on your Mac.',
+    icon: `${images}/synonym/icon.png`,
     repo: 'mnk400/synonym',
-    install: [
+    releases: true,
+    action: {
+      url: 'https://github.com/mnk400/synonym/releases/latest',
+      label: 'Download',
+      icon: 'apple',
+    },
+    facts: 'Needs macOS 27 with Apple Intelligence',
+    note: 'First launch: allow it in System Settings > Privacy & Security',
+    backdrop: `${images}/synonym/sky.webp`,
+    shots: [
       {
-        label: 'Build',
-        command: 'git clone https://github.com/mnk400/synonym && cd synonym && scripts/bundle.sh',
-        displayCommand: 'scripts/bundle.sh',
+        src: `${images}/synonym/shots/window.webp`,
+        video: `${images}/synonym/shots/rename.mp4`,
+        alt: 'Synonym’s window with five images from Downloads, each with a new name above its old one: 000049410007.jpg becomes Man sitting in a bus.jpg',
+        width: 1440,
+        height: 960,
       },
     ],
-    meta: ['macOS 27+', 'Apple Intelligence'],
-    heroImage: 'https://raw.githubusercontent.com/mnk400/synonym/master/docs/hero.jpg',
-    heroImageWidth: 2243,
-    heroImageHeight: 1495,
     features: [
       {
-        icon: 'cpu',
-        title: 'On-device',
-        body: "Uses Apple's on-device models to rename your screenshots, or really any photo.",
+        shot: {
+          src: `${images}/synonym/shots/automations.webp`,
+          alt: 'The Automations tray, with Downloads and Screenshots switched on',
+          width: 1000,
+          height: 516,
+        },
+        title: 'Automatic names',
+        body: 'Select a directory like Screenshots or Downloads, and any new image added there will be automatically renamed.',
       },
       {
-        icon: 'calendar-blank',
-        title: 'Keeps the details',
-        body: 'Dates and meaningful words in the old names are kept when relevant.',
-      },
-      {
-        icon: 'arrow-counter-clockwise',
-        title: 'Undo',
-        body: 'Undo a single rename or a whole batch, or restore original names from History at any time.',
-      },
-      {
-        icon: 'folder-open',
-        title: 'Automations',
-        body: 'Watch your screenshots folder, or any other folder, and name new images automatically.',
+        shot: {
+          src: `${images}/synonym/shots/undo.webp`,
+          alt: 'Renamed images with their old names under the new ones, and an Undo All button',
+          width: 1280,
+          height: 660,
+        },
+        title: 'Undo anytime',
+        body: 'The original name stays attached to the file, so you can restore a file or a whole batch, whenever you want.',
       },
     ],
   },
-] satisfies ProductItemData[];
+] satisfies AppItemData[];
 
-export const appMoreItems = appProductItems;
+const appHubItem = {
+  id: 'apps',
+  isHub: true,
+  title: 'Apps',
+  url: '/apps/',
+  description: 'Some apps I’ve made.',
+} satisfies MoreItemData;
+
+export const appMoreItems = [appHubItem, ...appProductItems];

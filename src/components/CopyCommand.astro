@@ -1,0 +1,18 @@
+---
+// A shell command in a bar; the whole bar copies it.
+import CopyButton from './CopyButton.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  command: string;
+  /** Shown instead of the command when the real one is long. */
+  displayCommand?: string;
+}
+
+const { command, displayCommand = command } = Astro.props;
+---
+<CopyButton class="btn btn--outline copy-command" value={command}>
+  <Icon name="terminal" />
+  <code>{displayCommand}</code>
+  <span class="copy-command__label">copy</span>
+</CopyButton>

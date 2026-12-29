@@ -28,6 +28,8 @@ interface Props {
   layoutKind?: string;
   /** Width of the gutter kept clear at the title's right */
   titleGutter?: string;
+  /** The wide column, for pages led by pictures; their text keeps the reading width. */
+  wide?: boolean;
 }
 
 const meta = Astro.props.item ? getMoreItem(Astro.props.item) : undefined;
@@ -43,6 +45,7 @@ const {
   schemaType,
   layoutKind = 'page',
   titleGutter,
+  wide = false,
 } = Astro.props;
 
 const showHeader = !!title || Astro.slots.has('meta');
@@ -60,6 +63,7 @@ const hasHeaderCharm = Astro.slots.has('header-charm');
   schemaType={schemaType}
   layoutKind={layoutKind}
   pageTitle={title}
+  wide={wide}
 >
   <div class:list={['page', { 'page--article': article }]}>
     {showHeader && (

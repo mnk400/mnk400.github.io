@@ -10,7 +10,7 @@ A small, quiet, airy personal site: thin type on soft themed canvases, transluce
 
 - **Thin body type.** `body` and `p` are weight **200** (`_typography.scss`). Bold is 400. Never bump body weight for "legibility."
 - **Hierarchy by size, not weight.** Page titles are 300 with tracking tightened (-0.022em), so they share the body's thinness; body headings h1–h3 are all 400 and step down by size only. Tracking tightens as size grows.
-- **Small scale, one set of tokens.** `--type-meta` 13 · `--type-body` 15 · `--type-lede` 16 · `--type-h3` 16 · `--type-h2` 19 · `--type-h1` 22 · `--type-title` 30 (px, as rems). Running text leads at 1.5, prose at 1.65. Meta (dates, footer, archive dates) uses the `meta-text` mixin: 13px/300 with tabular figures. Content column is **525px** (`$max-content-width`).
+- **Small scale, one set of tokens.** `--type-meta` 13 · `--type-body` 15 · `--type-lede` 16 · `--type-h3` 16 · `--type-h2` 19 · `--type-h1` 22 · `--type-title` 30 (px, as rems). Running text leads at 1.5, prose at 1.65. Meta (dates, footer, archive dates) uses the `meta-text` mixin: 13px/300 with tabular figures. Content column is **525px** (`$max-content-width`); a page led by pictures can pass `wide` to `Page` or `Default` for **720px** (`$wide-content-width`), where paragraphs keep the 525px measure. Moving between the two widths is the same slide as anywhere else; nothing scales.
 - **Themed, not light/dark.** 9 palettes (`linen` default, denim, charcoal, plum, moss, butter, espresso, petal, sky) via `[data-theme]` on `:root` (`_variables.scss`). Nothing may assume a light or dark background — use tokens (`--text-color`, `--sec-text-color`, `--translucent-*`, `--contrast-overlay`), never hardcoded colors, so all 9 themes work.
 - **Translucency for depth.** Surfaces are `--translucent-low/medium/high` + `backdrop-filter: blur(10px)` + a 1px `outline` hairline (`translucent-surface` / `soft-outline` mixins in `_mixins.scss`) — not opaque cards, not box-shadow-heavy elevation.
 - **One family.** `--font-family` (`_variables.scss`): SF via `-apple-system, BlinkMacSystemFont, system-ui` on Apple, Inter elsewhere (tuned to match in `inter.scss`). Never hardcode a font-family in page styles; use the token or the mixins. Note the reset gives `h1`/`p`/`span` `font-family: inherit`, which outranks the `*` rule, so a family change on a container must set `font-family` itself, not just the variable.
@@ -45,6 +45,22 @@ Two kinds, and a surface belongs to exactly one:
     - Stacked type one step down: a title line at 400, detail below at 200 in `--sec-text-color`. No inline separators.
     - Quick in, soft out: enters on `--transition-fast`, exits on `--transition-medium` after a short hold (~250ms), so moving between triggers swaps content in place instead of blinking.
     - Never interactive (`pointer-events: none`). If it needs a click, it's a tinted surface.
+
+## App pages
+
+- **The app is the picture.** A page leads with the app on a stage, at a size where its text can be read (a Mac window near its real width), never a whole desktop shrunk to fit.
+- **A wide page, one grid.** Three equal columns; every block starts and ends on the page's two edges.
+- **Say each thing once.** If the header or the picture already shows it, don't write it again.
+- **The stage is the only loud thing.** A wallpaper that suits the icon, preferably a calm painting or photo with large quiet areas, or the theme's tint. What's on it keeps the platform's own colours, type and window shadow; the page around it stays themed and flat.
+- **The header answers in order.** What is it (icon, name, line), how do I get it (one button, with any other way to install stacked under it as a light control in the code font, the same size but never a second filled button), will it run and is it alive (one line: requirements, version). Size follows that order. The source, the issue tracker and a first-launch note, while an app needs one, wait at the foot. Other apps aren't listed: the breadcrumb leads to `/apps/`, which grows as they do.
+- **Pictures of the real app.** Taken in front of the page's wallpaper by a script in the app's own repo, never drawn in HTML: a drawn window drifts from the app. Motion is a short silent loop whose first frame is its poster.
+- **The same strip of wallpaper on every side of a window**, about 40pt around a close-up. A window can run off the bottom, but never nearly touch an edge.
+- **A window never reflows.** On a phone it shrinks whole, so it still looks like a Mac window.
+- **It works by scrolling.** Nothing important waits behind a click: a stage that moves plays on its own. Features are a gallery, as in `/archive/`: a picture with its caption underneath, two to a line, and with an odd number the first stands tall beside the next two, so lead with the feature that has the most to show.
+- **Captions, not copy blocks.** A heading is one to three words at `--type-body`, read at a glance, never a sentence; two short sentences at `--type-meta` under it add what the picture can't show. The panel is trimmed to the few lines that make the point, and a button left in it works.
+- **Picture first, words under it.** The stage opens the page and the header (icon, name, line, button) is its caption; every feature below repeats that. So two wallpapers never touch without words between them.
+- **No dividers, no cards, no words beside a picture.** Nothing else on the site uses rules or boxes to group a picture with its text, and side by side they are two loose things to line up by eye. Under it, they share an edge.
+- **The site's spacing, not a landing page's.** `--spacing-xl` between blocks and around a panel, the archive's gaps in the gallery, `--spacing-2xl` around a window.
 
 ## Token discipline
 

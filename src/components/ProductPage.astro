@@ -1,9 +1,10 @@
 ---
+// The page for a command-line tool: its install command over its README. Apps
+// go through AppPage.astro.
 import Default from '../layouts/Default.astro';
-import CopyButton from './CopyButton.astro';
+import CopyCommand from './CopyCommand.astro';
 import Icon from './Icon.astro';
 import SelectionSwitch from './SelectionSwitch.astro';
-import ZoomableImage from './ZoomableImage.astro';
 import type { ProductItemData, ProductInstall } from '../data/more/products.ts';
 
 interface Props {
@@ -11,9 +12,8 @@ interface Props {
 }
 
 const { product } = Astro.props;
-const kind = product.kind ?? 'native';
 const install = product.install ?? [];
-const hasInstallTabs = kind === 'readme' && install.length > 1;
+const hasInstallTabs = install.length > 1;
 const installSwitchId = `${product.id.replace(/[^a-z0-9]+/gi, '-')}-install-switch`;
 
 function installValue(entry: ProductInstall): string {
@@ -23,43 +23,18 @@ function installValue(entry: ProductInstall): string {
 <Default
   title={product.title}
   description={product.description}
-  image={product.image ?? product.heroImage}
+  image={product.image}
   layoutKind="product"
   pageTitle={product.title}
 >
-  <div class:list={['product', `product--${kind}`, 'stack', 'stack--sm']}>
+  <div class="product stack stack--sm">
     <header class="product__hero stack stack--lg">
-      {product.icon && (
-        <img class="product__icon" src={product.icon} alt={`${product.title} icon`} />
-      )}
-
       <div class="product__summary stack stack--sm">
         <h1 class="product__title" data-page-title>{product.title}</h1>
         {product.tagline && <p class="product__tagline">{product.tagline}</p>}
       </div>
 
-      {(product.download || (kind === 'native' && install.length > 0)) && (
-        <div class="product__cta-row cluster">
-          {product.download && (
-            <a class="btn" href={product.download.url} target="_blank" rel="noopener noreferrer">
-              <Icon name={product.download.icon ?? 'download-simple'} weight={product.download.icon ? 'fill' : 'bold'} />
-              {product.download.label}
-            </a>
-          )}
-
-          {kind === 'native' && install.map((entry) => (
-            <CopyButton
-              class="btn btn--outline product__copy-cmd"
-              value={entry.command}
-            >
-              <Icon name="terminal" />
-              <code>{entry.displayCommand ?? entry.command}</code>
-            </CopyButton>
-          ))}
-        </div>
-      )}
-
-      {kind === 'readme' && install.length > 0 && (
+      {install.length > 0 && (
         <div class="product__install stack stack--sm" data-product-install>
           {hasInstallTabs ? (
             <>
@@ -75,27 +50,13 @@ function installValue(entry: ProductInstall): string {
                     class:list={['product__install-panel', { active: index === 0 }]}
                     data-install-panel={installValue(entry)}
                   >
-                    <CopyButton
-                      class="btn btn--outline product__copy-cmd product__copy-cmd--block"
-                      value={entry.command}
-                    >
-                      <Icon name="terminal" />
-                      <code>{entry.displayCommand ?? entry.command}</code>
-                      <span class="product__copy-label">copy</span>
-                    </CopyButton>
+                    <CopyCommand command={entry.command} displayCommand={entry.displayCommand} />
                   </div>
                 ))}
               </div>
             </>
           ) : (
-            <CopyButton
-              class="btn btn--outline product__copy-cmd product__copy-cmd--block"
-              value={install[0].command}
-            >
-              <Icon name="terminal" />
-              <code>{install[0].displayCommand ?? install[0].command}</code>
-              <span class="product__copy-label">copy</span>
-            </CopyButton>
+            <CopyCommand command={install[0].command} displayCommand={install[0].displayCommand} />
           )}
         </div>
       )}
@@ -110,48 +71,12 @@ function installValue(entry: ProductInstall): string {
           {product.repo && (
             <span class="product__release" data-release-repo={product.repo} hidden>
               <span class="product__release-version"></span>
-              <span class="product__release-date"></span>
+              <span>updated <span class="product__release-date"></span></span>
             </span>
           )}
         </p>
       )}
     </header>
-
-    {product.heroImage && (
-      <section class="product__hero-image">
-        <ZoomableImage
-          src={product.heroImage}
-          alt={product.title}
-          width={product.heroImageWidth}
-          height={product.heroImageHeight}
-        />
-      </section>
-    )}
-
-    {product.features && (
-      <section class="product__features stack">
-        <h2>Features</h2>
-        <div class="info-grid info-grid--cards">
-          {product.features.map((feature) => (
-            <article class:list={['info-card', { 'info-card--no-icon': !feature.icon }]}>
-              {feature.icon && (
-                <span class="info-card__icon" aria-hidden="true">
-                  <Icon name={feature.icon} />
-                </span>
-              )}
-              <h3 class="info-card__title">{feature.title}</h3>
-              <p class="info-card__body">{feature.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-    )}
-
-    {Astro.slots.has('default') && (
-      <section class="page__body product__body">
-        <slot />
-      </section>
-    )}
 
     {Astro.slots.has('readme') && (
       <section class="product__readme">

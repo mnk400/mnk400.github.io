@@ -1,0 +1,13 @@
+---
+import Page from '../../layouts/Page.astro';
+import ArchiveIndex from '../../components/ArchiveIndex.astro';
+import { appProductItems } from '../../data/more/apps.ts';
+import { getMoreItem } from '../../lib/more.ts';
+
+const apps = appProductItems.map(({ id, icon, backdrop }) => ({ ...getMoreItem(id), icon, backdrop }));
+---
+<Page item="apps">
+  <p>{getMoreItem('apps').description}</p>
+
+  <ArchiveIndex items={apps} idPrefix="app" />
+</Page>

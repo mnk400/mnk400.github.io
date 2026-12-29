@@ -19,6 +19,8 @@ interface Props {
   entity?: { type?: string; name?: string; same_as?: string[] };
   schemaType?: string;
   layoutKind?: string; // analog of page.layout (post / product)
+  /** The wide column, for pages led by pictures instead of text. */
+  wide?: boolean;
 }
 
 const {
@@ -31,6 +33,7 @@ const {
   entity,
   schemaType,
   layoutKind,
+  wide = false,
 } = Astro.props;
 
 const pathname = Astro.url.pathname;
@@ -192,7 +195,7 @@ const ogTitle = title ? `${title} — Manik` : 'Manik';
     )}
   </head>
   <body>
-    <div class="wrapper">
+    <div class:list={['wrapper', { 'wrapper--wide': wide }]}>
       <Header pathname={pathname} breadcrumbs={breadcrumbs} />
       <main class="page-content">
         <slot />

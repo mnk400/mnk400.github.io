@@ -13,6 +13,7 @@
 // Components
 @use "partials/components/buttons";
 @use "partials/components/copy-button";
+@use "partials/components/copy-command";
 @use "partials/components/expandable-section";
 @use "partials/components/selection-switch";
 @use "partials/components/search-pill";
@@ -60,6 +61,7 @@
 @use "partials/pages/charts";
 @use "partials/pages/charms";
 @use "partials/pages/product";
+@use "partials/pages/app";
 
 // Utilities
 @use "partials/utilities/helpers";

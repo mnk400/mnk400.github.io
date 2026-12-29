@@ -1,0 +1,10 @@
+---
+// Text whose hyphenated words ("gallery-dl") never split across lines. Spans, not
+// word joiners, which would come along when the word is copied.
+interface Props {
+  text: string;
+}
+
+const parts = Astro.props.text.split(/(\w+(?:-\w+)+)/);
+---
+{parts.map((part, i) => (i % 2 ? <span style="white-space:nowrap">{part}</span> : part))}

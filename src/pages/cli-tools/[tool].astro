@@ -17,7 +17,7 @@ interface Props {
 
 const { product } = Astro.props;
 
-const readme = product.kind === 'readme' ? await getEntry('readmes', product.id) : undefined;
+const readme = await getEntry('readmes', product.id);
 const ReadmeContent = readme ? (await render(readme)).Content : null;
 ---
 <ProductPage product={product}>

@@ -89,6 +89,10 @@ html {
 
 // -----------------------------------------------------------------------------
 // Page content: directional fade+slide
+//
+// Wide pages are wider than the rest. By default the snapshots would scale from
+// one width to the other, a zoom that hides the slide, so each keeps its own
+// size: content centred like the column, the header row on its left edge.
 // -----------------------------------------------------------------------------
 
 ::view-transition-old(page-content) {
@@ -97,6 +101,18 @@ html {
 
 ::view-transition-new(page-content) {
     animation: vt-slide-in-up var(--transition-slow) both;
+}
+
+::view-transition-old(page-content),
+::view-transition-new(page-content) {
+    inline-size: auto;
+    left: 50%;
+    translate: -50%;
+}
+
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+    inline-size: auto;
 }
 
 html[data-vt-direction="back"] {

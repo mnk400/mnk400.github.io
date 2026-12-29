@@ -1,0 +1,151 @@
+---
+// The page for a Mac or iPhone app: the app itself on a stage, who it is and
+// how to get it, then what it does. Everything comes from src/data/more/apps.ts.
+// A slot named after a feature's `slot` is that feature's picture.
+import Default from '../layouts/Default.astro';
+import CopyButton from './CopyButton.astro';
+import Icon from './Icon.astro';
+import Unbroken from './Unbroken.astro';
+import ZoomableImage from './ZoomableImage.astro';
+import type { AppItemData } from '../data/more/products.ts';
+
+interface Props {
+  app: AppItemData;
+}
+
+const { app } = Astro.props;
+const shots = app.shots ?? [];
+const features = await Promise.all((app.features ?? []).map(async (feature) => ({
+  ...feature,
+  picture: feature.slot && Astro.slots.has(feature.slot) ? await Astro.slots.render(feature.slot) : undefined,
+})));
+// A feature with something to look at joins the gallery; the rest share columns.
+const pieces = features.filter((feature) => feature.picture || feature.shot);
+const columns = features.filter((feature) => !pieces.includes(feature));
+const repo = app.repo && `https://github.com/${app.repo}`;
+---
+<Default
+  title={app.title}
+  description={app.description}
+  image={app.image}
+  layoutKind="product"
+  pageTitle={app.title}
+  wide
+>
+  <div class="app" style={app.backdrop ? `--app-backdrop:url("${app.backdrop}")` : undefined}>
+    {shots.length > 0 && (
+      <section
+        class:list={['app__stage', `app__stage--${app.platform}`]}
+        aria-label={`${app.title} in use`}
+      >
+        {app.platform === 'ios' ? (
+          <div class="app__phones" tabindex="0" role="group" aria-label="Screenshots">
+            {shots.map((shot) => (
+              <div class="app__phone">
+                <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          shots.map(({ video, ...shot }) => video ? (
+            <video
+              data-mount="app-video"
+              poster={shot.src}
+              width={shot.width}
+              height={shot.height}
+              aria-label={shot.alt}
+              muted
+              loop
+              playsinline
+              preload="none"
+            >
+              <source src={video} type="video/mp4" />
+            </video>
+          ) : <ZoomableImage {...shot} loading="eager" />)
+        )}
+      </section>
+    )}
+
+    <header class="app__header">
+      <img class="app__icon" src={app.icon} alt="" width="88" height="88" />
+      <div class="app__intro">
+        <h1 class="app__title" data-page-title>{app.title}</h1>
+        <p class="app__tagline"><Unbroken text={app.description} /></p>
+      </div>
+      <div class="app__action">
+        <a class="btn" href={app.action.url} target="_blank" rel="noopener noreferrer">
+          {app.action.icon && <Icon name={app.action.icon} weight="fill" />}
+          {app.action.label}
+        </a>
+        {app.install && (
+          <CopyButton class="app__install" value={app.install.command}>
+            <span class="app__install-verb">Copy </span><code>{app.install.label}</code>
+            <Icon name="copy" weight="regular" />
+          </CopyButton>
+        )}
+      </div>
+      <p class="app__facts">
+        <span><Unbroken text={app.facts} /></span>
+        {app.releases && repo && (
+          <span class="app__release" data-release-repo={app.repo} hidden>
+            <span class="product__release-version"></span>, <span class="product__release-date"></span>
+          </span>
+        )}
+      </p>
+    </header>
+
+    {pieces.length > 0 && (
+      <section class="app__gallery" aria-label="What it does">
+        {pieces.map(({ title, body, shot, picture }) => (
+          <div class="app__piece">
+            <div class="app__picture">
+              {picture ? <Fragment set:html={picture} /> : <ZoomableImage {...shot!} />}
+            </div>
+            <div class="app__caption">
+              <h2>{title}</h2>
+              <p><Unbroken text={body} /></p>
+            </div>
+          </div>
+        ))}
+      </section>
+    )}
+
+    {columns.length > 0 && (
+      <section class="app__features" aria-label="What it does">
+        {columns.map(({ title, body }) => (
+          <div class="app__caption">
+            <h2>{title}</h2>
+            <p><Unbroken text={body} /></p>
+          </div>
+        ))}
+      </section>
+    )}
+
+    {repo && (
+      <footer class="app__foot">
+        <a href={repo} target="_blank" rel="noopener noreferrer">Source</a>
+        <a href={`${repo}/issues/new`} target="_blank" rel="noopener noreferrer">Report an issue</a>
+        {app.note && <p class="app__note">{app.note}</p>}
+      </footer>
+    )}
+  </div>
+</Default>
+
+<script>
+  import '../lib/product-release.ts';
+  import { mount } from '../lib/lifecycle.ts';
+
+  // Plays only while it's on screen, and never for reduced motion: then, or
+  // where a phone won't autoplay, the poster is the picture.
+  mount('[data-mount="app-video"]', ({ root }) => {
+    const video = root as HTMLVideoElement;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.at(-1)!.isIntersecting) video.play().catch(() => {}); // the latest: a quick scroll's arrive together
+      else video.pause();
+    });
+    observer.observe(video);
+    return () => observer.disconnect();
+  });
+</script>

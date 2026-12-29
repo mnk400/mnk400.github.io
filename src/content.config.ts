@@ -22,11 +22,11 @@ const posts = defineCollection({
   }),
 });
 
-// All products with kind:'readme' whose README should be baked at build time.
+// All products whose README should be baked at build time.
 // Extend by importing additional family arrays here.
 const readmeProducts: ProductItemData[] = [
   ...cliToolProductItems,
-].filter((p) => p.kind === 'readme' && p.repo);
+].filter((p) => p.repo);
 
 const readmes = defineCollection({
   loader: {

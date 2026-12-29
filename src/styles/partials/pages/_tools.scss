@@ -64,6 +64,16 @@
     }
 }
 
+.archive-index-card__plate .archive-index-card__icon {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: 56%;
+    margin: auto;
+    aspect-ratio: 1;
+    background: none;
+}
+
 // Frosted count on the plate. Deliberately a fixed colour, not a theme token:
 // it sits on a painting, so image brightness decides legibility, not the theme.
 // A themed chip goes mid-grey whenever the two oppose — a dark theme's chip over
@@ -140,6 +150,11 @@
     font-size: 0.8em;
     line-height: 1.4;
     transition: color var(--transition-medium);
+}
+
+// An app's line is its whole pitch, so it's never cut.
+.archive-index-card:has(.archive-index-card__icon) .archive-index-card__body {
+    -webkit-line-clamp: none;
 }
 
 // Mobile holds 2 columns. Full-width plates turn the 15-painter hub into

@@ -34,6 +34,11 @@ body {
     }
 }
 
+// For pages led by pictures. Set with `wide` on Page or Default.
+.wrapper--wide {
+    max-width: $wide-content-width;
+}
+
 // Fullscreen layout (for games)
 .fullscreen {
     margin: 0;

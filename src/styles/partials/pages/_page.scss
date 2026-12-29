@@ -1,3 +1,4 @@
+@use "../base/variables" as *;
 @use "../base/mixins" as *;
 
 // =============================================================================
@@ -77,6 +78,11 @@
 
         > * + * {
             margin-top: var(--flow-space);
+        }
+
+        // On a wide page the pictures widen, lines of text don't.
+        .wrapper--wide & > p {
+            max-width: $max-content-width;
         }
 
         // Body headings share one weight and step down by size only, so a

@@ -6,6 +6,10 @@ import { Icon as IconifyIcon } from 'astro-icon/components';
 // later, this file is the only one that changes.
 type IconWeight = 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone';
 
+// Drawn here instead (src/icons/<name>.svg), where the set's version falls
+// short. One drawing each, so weight doesn't apply.
+const OWN_ICONS = ['apple'];
+
 interface Props {
   name: string;
   weight?: IconWeight;
@@ -13,7 +17,8 @@ interface Props {
 }
 
 const { name, weight = 'bold', class: extraClass } = Astro.props;
-const resolved = weight === 'regular' ? `ph:${name}` : `ph:${name}-${weight}`;
+const fromSet = weight === 'regular' ? `ph:${name}` : `ph:${name}-${weight}`;
+const resolved = OWN_ICONS.includes(name) ? name : fromSet;
 const classes = ['icon', extraClass].filter(Boolean).join(' ');
 ---
 <IconifyIcon name={resolved} class={classes} aria-hidden="true" />

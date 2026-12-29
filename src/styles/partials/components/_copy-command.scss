@@ -1,0 +1,43 @@
+@use "../base/variables" as *;
+
+// =============================================================================
+// COPY COMMAND (src/components/CopyCommand.astro)
+// =============================================================================
+
+.copy-command {
+    display: flex;
+    width: 100%;
+    gap: var(--spacing-md);
+
+    code {
+        flex: 1;
+        // Scrolling clips descenders; pad then negate.
+        margin-block: -0.2em;
+        padding: 0.2em 0;
+        background: transparent;
+        font-size: 0.9em;
+        text-align: left;
+        white-space: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+}
+
+.copy-command__label {
+    color: var(--sec-text-color);
+    font-size: 0.85em;
+    letter-spacing: 0.5px;
+}
+
+// Room for a whole Homebrew command.
+@media screen and (max-width: $breakpoint-mobile) {
+    .copy-command {
+        .icon {
+            display: none;
+        }
+
+        code {
+            font-size: 0.8em;
+        }
+    }
+}

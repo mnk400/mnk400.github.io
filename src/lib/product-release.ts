@@ -35,7 +35,7 @@ function render(el: HTMLElement, data: ReleaseMeta) {
   const version = el.querySelector<HTMLElement>('.product__release-version');
   const date = el.querySelector<HTMLElement>('.product__release-date');
   if (version && data.tag_name) version.textContent = data.tag_name;
-  if (date && data.published_at) date.textContent = `updated ${relativeDate(data.published_at)}`;
+  if (date && data.published_at) date.textContent = relativeDate(data.published_at);
 
   const prevMeta = el.previousElementSibling;
   if (prevMeta && prevMeta.classList.contains('product__meta-item')) {
